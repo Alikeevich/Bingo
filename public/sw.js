@@ -35,6 +35,15 @@ const isAudioRequest = (url) => {
   return /\.(mp3|m4a|aac|wav|ogg|jpg|jpeg|png)(\?|$)/.test(u) || u.includes('/tracks/') || u.includes('preview');
 };
 
+// Обычный <img> без crossOrigin (вкладка «Шаблоны», обложки) качает картинку в
+// режиме no-cors, и в кэш она попадает «непрозрачной» (opaque). Такой ответ
+// нельзя отдавать запросу в режиме cors — браузер сразу считает его ошибкой.
+// Так ломалась печать: PrintView грузит фон шаблона с crossOrigin, получал из
+// кэша opaque-копию и показывал «Не удалось загрузить фон шаблона» на любом
+// компьютере, где этот фон хоть раз показали во вкладке «Шаблоны».
+// Для cors-запроса opaque-копию считаем промахом: качаем заново и перезаписываем.
+const fitsRequest = (res, req) => !!res && !(res.type === 'opaque' && req.mode !== 'no-cors');
+
 self.addEventListener('install', (e) => {
   self.skipWaiting();
 });
@@ -65,6 +74,7 @@ self.addEventListener('fetch', (event) => {
       const m = /bytes=(\d*)-(\d*)/i.exec(req.headers.get('range') || '');
       // полный файл лежит в кэше под чистым URL (его кладёт «Офлайн Кэш»)
       let full = await cache.match(cacheKey(req.url), { ignoreVary: true });
+      if (full && !fitsRequest(full, req)) full = undefined;
       if (!full) {
         // качаем целиком (без Range) — заодно попадёт в кэш для следующего раза
         try {
@@ -102,13 +112,13 @@ self.addEventListener('fetch', (event) => {
 
       try { return await fetch(req); } catch (e) {
         const cached = await cache.match(cacheKey(req.url), { ignoreVary: true });
-        if (cached) return cached;
+        if (fitsRequest(cached, req)) return cached;
         throw e;
       }
     }
 
     const cached = await cache.match(cacheKey(req.url), { ignoreVary: true });
-    if (cached) return cached;
+    if (fitsRequest(cached, req)) return cached;
 
     try {
       const res = await fetch(req);
@@ -119,7 +129,7 @@ self.addEventListener('fetch', (event) => {
       return res;
     } catch (e) {
       const fallback = await cache.match(cacheKey(req.url), { ignoreVary: true });
-      if (fallback) return fallback;
+      if (fitsRequest(fallback, req)) return fallback;
       throw e;
     }
   })());
