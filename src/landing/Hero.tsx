@@ -40,15 +40,15 @@ const POSTER = '/hero/game-poster.jpg';
 export function Hero({ next, onPick }: { next: EventItem | null; onPick: (e: EventItem) => void }) {
   return (
     <section id="top" className="relative">
-      <div className="lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:min-h-[calc(100svh-64px)] lg:max-h-[920px]">
+      <div className="lg:grid lg:grid-cols-2 lg:min-h-[calc(100svh-64px)] lg:max-h-[920px]">
         <div className="relative h-[68svh] min-h-[460px] lg:h-auto lg:min-h-0 lg:order-2 overflow-hidden bg-bar-deep">
           <HeroVideo />
           {/* низ кадра уходит в фон страницы: на телефоне там стоит заголовок */}
-          <div className="absolute inset-0 bg-gradient-to-t from-bar-bg via-bar-bg/40 to-transparent lg:bg-gradient-to-r lg:from-bar-bg lg:via-transparent lg:to-transparent lg:w-1/3" />
+          <div className="absolute inset-0 bg-gradient-to-t from-bar-bg via-bar-bg/40 to-transparent lg:bg-gradient-to-r lg:from-bar-bg lg:via-bar-bg/40 lg:to-transparent lg:w-1/2" />
         </div>
 
-        <div className="relative -mt-56 lg:mt-0 px-5 sm:px-8 pb-16 lg:pb-0 lg:pl-[max(2rem,calc((100vw-1280px)/2+2rem))] lg:pr-12 flex flex-col justify-center lg:order-1 lg:py-16">
-          <h1 className="rise font-display font-medium text-bar-text text-[40px] leading-[1.06] tracking-[-0.02em] sm:text-[52px] xl:text-[58px] xl:tracking-[-0.03em] max-w-[14ch]">
+        <div className="relative -mt-56 lg:mt-0 px-5 sm:px-8 pb-16 lg:pb-0 lg:pl-[max(2rem,calc((100vw-1280px)/2+2rem))] lg:pr-16 flex flex-col justify-center lg:order-1 lg:py-16">
+          <h1 className="rise font-display font-medium text-bar-text text-[40px] leading-[1.06] tracking-[-0.02em] sm:text-[52px] xl:text-[56px] xl:tracking-[-0.03em] max-w-[16ch] [text-wrap:balance]">
             Музыкальное бинго в барах Астаны и Экибастуза
           </h1>
           <p className="rise mt-6 max-w-[34rem] text-lg leading-7 text-bar-text2" style={{ animationDelay: '60ms' }}>
@@ -116,6 +116,8 @@ function HeroVideo() {
       muted
       loop
       playsInline
+      disablePictureInPicture
+      controlsList="nopictureinpicture nodownload"
       preload={still ? 'none' : 'auto'}
       aria-hidden="true"
     />
