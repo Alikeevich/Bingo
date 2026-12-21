@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { CONTACTS } from './config';
+import { Container, SectionHead } from './ui';
 
 const TZ = 'Asia/Almaty';
 
@@ -19,21 +20,25 @@ export const DEFAULT_CITY = 'Астана';
 export const cityOf = (e: EventItem) => (e.city || DEFAULT_CITY).trim();
 const CITY_KEY = 'muzbingo_city';
 
-function partsOf(iso: string) {
+export function partsOf(iso: string) {
   const d = new Date(iso);
   return {
     day: d.toLocaleDateString('ru-RU', { timeZone: TZ, day: 'numeric' }),
-    month: d.toLocaleDateString('ru-RU', { timeZone: TZ, month: 'long' }),
+    month: d.toLocaleDateString('ru-RU', { timeZone: TZ, day: 'numeric', month: 'long' }).replace(/^\d+\s*/, ''),
     weekday: d.toLocaleDateString('ru-RU', { timeZone: TZ, weekday: 'long' }),
     time: d.toLocaleTimeString('ru-RU', { timeZone: TZ, hour: '2-digit', minute: '2-digit' }),
   };
 }
 
-const ACCENTS = ['bg-magenta', 'bg-lime', 'bg-grape'];
-
-export default function EventsSection({ onPick }: { onPick: (e: EventItem) => void }) {
-  const [events, setEvents] = useState<EventItem[] | null>(null);
-  const [error, setError] = useState(false);
+export default function EventsSection({
+  events,
+  error,
+  onPick,
+}: {
+  events: EventItem[] | null;
+  error: boolean;
+  onPick: (e: EventItem) => void;
+}) {
   // Выбранный город запоминаем — гость из Экибастуза не должен каждый раз переключать
   const [city, setCity] = useState<string>(() => {
     try { return localStorage.getItem(CITY_KEY) || 'all'; } catch { return 'all'; }
@@ -42,20 +47,6 @@ export default function EventsSection({ onPick }: { onPick: (e: EventItem) => vo
     setCity(c);
     try { localStorage.setItem(CITY_KEY, c); } catch { /* приватный режим */ }
   };
-
-  useEffect(() => {
-    let alive = true;
-    fetch('/api/events')
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error('bad'))))
-      .then((data) => {
-        if (!alive) return;
-        setEvents(Array.isArray(data?.events) ? data.events : []);
-      })
-      .catch(() => alive && setError(true));
-    return () => {
-      alive = false;
-    };
-  }, []);
 
   // Города берём из самих игр — новый город появится на сайте, как только его добавят в боте
   const cities = useMemo(() => {
@@ -68,125 +59,107 @@ export default function EventsSection({ onPick }: { onPick: (e: EventItem) => vo
   const shown = (events || []).filter((e) => activeCity === 'all' || cityOf(e) === activeCity);
 
   return (
-    <section id="events" className="mx-auto max-w-6xl px-5 py-16 sm:py-24 scroll-mt-20">
-      <div className="text-center">
-        <div className="inline-block rounded-full bg-white/5 px-4 py-1 text-xs font-bold uppercase tracking-widest text-magenta mb-3">
-          расписание
+    <section id="events" className="scroll-mt-16 py-24 sm:py-32 border-t border-bar-text/[0.08]">
+      <Container>
+        <div className="flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
+          <SectionHead title="Ближайшие игры" lead="Выбери дату, мы запишем и придержим места за вашей компанией." />
+
+          {multiCity && (
+            <div className="inline-flex self-start sm:self-auto rounded-[10px] bg-bar-card border border-bar-text/[0.08] p-1">
+              {['all', ...cities].map((c) => (
+                <button
+                  key={c}
+                  onClick={() => pickCity(c)}
+                  className={`h-8 rounded-[6px] px-3 text-sm font-medium transition-colors duration-150 ${
+                    activeCity === c ? 'bg-bar-raised text-bar-text shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]' : 'text-bar-text2 hover:text-bar-text'
+                  }`}
+                >
+                  {c === 'all' ? 'Все города' : c}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
-        <h2 className="font-display font-black text-3xl sm:text-5xl leading-tight">
-          Ближайшие игры
-        </h2>
-        <p className="text-cream/60 mt-4 max-w-md mx-auto">
-          Выбери дату — мы запишем тебя и придержим места.
-        </p>
-      </div>
 
-      {multiCity && (
-        <div className="mt-8 flex flex-wrap justify-center gap-2">
-          {['all', ...cities].map((c) => (
-            <button
-              key={c}
-              onClick={() => pickCity(c)}
-              className={`rounded-full px-5 py-2.5 font-display font-bold text-sm transition-[color,background-color,transform] ${
-                activeCity === c ? 'bg-lime text-ink' : 'bg-white/5 text-cream/70 hover:bg-white/10'
-              }`}
-            >
-              {c === 'all' ? 'Все города' : c}
-            </button>
-          ))}
+        <div className="mt-12">
+          {events === null && !error && <p className="text-bar-text2">Загружаем расписание</p>}
+
+          {error && <p className="text-bar-text2">Не удалось загрузить расписание. Обнови страницу.</p>}
+
+          {events && events.length === 0 && <EmptyState />}
+
+          {events && events.length > 0 && (
+            <ul className="border-t border-bar-text/[0.08]">
+              {shown.map((ev, i) => (
+                <EventRow key={ev.id} event={ev} showCity={multiCity} nearest={i === 0} onPick={() => onPick(ev)} />
+              ))}
+            </ul>
+          )}
         </div>
-      )}
-
-      <div className="mt-10">
-        {events === null && !error && (
-          <p className="text-center text-cream/50">Загружаем расписание…</p>
-        )}
-
-        {error && (
-          <p className="text-center text-cream/50">
-            Не удалось загрузить расписание. Обнови страницу.
-          </p>
-        )}
-
-        {events && events.length === 0 && <EmptyState />}
-
-        {events && events.length > 0 && (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {shown.map((ev, i) => (
-              <EventCard
-                key={ev.id}
-                event={ev}
-                showCity={multiCity}
-                accent={ACCENTS[i % ACCENTS.length]}
-                onPick={() => onPick(ev)}
-              />
-            ))}
-          </div>
-        )}
-      </div>
+      </Container>
     </section>
   );
 }
 
-function EventCard({
+function EventRow({
   event,
-  accent,
   showCity,
+  nearest,
   onPick,
 }: {
   event: EventItem;
-  accent: string;
   showCity: boolean;
+  nearest: boolean;
   onPick: () => void;
 }) {
   const p = partsOf(event.starts_at);
+  const price = formatPrice(event.price);
+  const place = [showCity ? cityOf(event) : '', event.venue || ''].filter(Boolean).join(', ');
   return (
-    <div className="group relative overflow-hidden rounded-3xl bg-ink-card border border-white/10 p-6 hover:border-magenta/50 hover:-translate-y-1 transition-[color,background-color,transform] flex flex-col">
-      <div className="flex items-center justify-between mb-5">
-        <span className={`block h-1.5 w-10 rounded-full ${accent}`} />
-        {showCity && (
-          <span className="rounded-full bg-white/5 px-3 py-1 text-xs font-bold uppercase tracking-wider text-cream/70">
-            {cityOf(event)}
-          </span>
-        )}
+    <li className="grid grid-cols-[72px_1fr] sm:grid-cols-[96px_1fr_auto_auto] items-center gap-x-6 gap-y-4 py-6 border-b border-bar-text/[0.08]">
+      <div className="font-display font-medium leading-none">
+        <span className="block text-[40px] tabular-nums">{p.day}</span>
+        <span className="block mt-2 text-sm text-bar-text2">{p.month}</span>
       </div>
-      <div className="flex items-baseline gap-3">
-        <span className="font-display font-black text-6xl leading-none">{p.day}</span>
-        <span className="font-display font-bold text-xl text-cream/70 lowercase">{p.month}</span>
+      <div>
+        <p className="text-base font-medium capitalize">{p.weekday}, <span className="tabular-nums">{p.time}</span></p>
+        {place && <p className="mt-1 text-sm text-bar-text2">{place}</p>}
       </div>
-      <p className="mt-2 text-cream/60 capitalize">{p.weekday}</p>
-      <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-        <span className="font-mono text-lime font-semibold">{p.time}</span>
-        {event.venue && <span className="text-cream/55">· {event.venue}</span>}
-      </div>
-      {formatPrice(event.price) && (
-        <p className="mt-3 font-display font-extrabold text-2xl text-cream">
-          {formatPrice(event.price)}
-          <span className="ml-1.5 text-sm font-semibold text-cream/50">с человека</span>
+      {price ? (
+        <p className="col-start-2 sm:col-start-auto text-sm text-bar-text2">
+          <span className="text-base font-medium text-bar-text tabular-nums">{price}</span> с человека
         </p>
+      ) : (
+        <span className="hidden sm:block" />
       )}
       <button
         onClick={onPick}
-        className="mt-6 rounded-full bg-lime px-6 py-3 font-display font-extrabold text-ink active:scale-[0.98] transition-[color,background-color,transform] self-start hover:bg-[#d4ff63]"
+        className={`col-start-2 sm:col-start-auto justify-self-start sm:justify-self-end inline-flex h-10 items-center rounded-[10px] px-5 text-[15px] font-medium active:scale-[0.98] transition-[background-color,transform] duration-150 ${
+          nearest
+            ? 'bg-lime text-bar-deep hover:bg-[#d4ff63]'
+            : 'bg-bar-raised border border-bar-text/[0.08] text-bar-text hover:bg-[#2e2b27]'
+        }`}
       >
         Записаться
       </button>
-    </div>
+    </li>
   );
 }
 
 function EmptyState() {
   return (
-    <div className="text-center max-w-md mx-auto rounded-3xl bg-ink-card border border-white/10 p-8">
-      <p className="font-display font-bold text-xl mb-2">Скоро объявим даты</p>
-      <p className="text-cream/60 leading-relaxed mb-5">
-        Следи в нашем Instagram — там анонсируем все игры первыми.
-      </p>
+    <div className="border-y border-bar-text/[0.08] py-10 sm:flex sm:items-center sm:justify-between gap-8">
+      <div>
+        <p className="font-display font-medium text-xl">Новые даты скоро</p>
+        <p className="mt-2 text-base leading-7 text-bar-text2 max-w-[30rem]">
+          Первыми анонсируем игры в Instagram. Подпишись, чтобы не пропустить запись.
+        </p>
+      </div>
       <a
         href={`https://instagram.com/${CONTACTS.instagram}`}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-block rounded-full bg-magenta px-6 py-3 font-display font-bold text-white active:scale-[0.98] transition-[color,background-color,transform] hover:bg-[#ff4b98]"
+        className="mt-6 sm:mt-0 inline-flex h-10 shrink-0 items-center rounded-[10px] bg-bar-raised border border-bar-text/[0.08] px-4 text-[15px] font-medium text-bar-text hover:bg-[#2e2b27] transition-colors duration-150"
       >
         @{CONTACTS.instagram}
       </a>

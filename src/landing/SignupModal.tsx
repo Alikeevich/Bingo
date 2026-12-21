@@ -1,12 +1,8 @@
 import { useEffect, useState } from 'react';
 import { cityOf, formatPrice, type EventItem } from './EventsSection';
+import { inputCls, labelCls } from './fields';
 
 const TZ = 'Asia/Almaty';
-
-const inputCls =
-  'w-full rounded-2xl bg-ink-soft border border-white/10 px-4 py-3.5 text-cream placeholder-white/35 ' +
-  'outline-none transition-[color,background-color,transform] focus:border-magenta focus:ring-2 focus:ring-magenta/40 text-base';
-const labelCls = 'block text-sm font-semibold text-cream/70 mb-1.5';
 
 function formatEventDate(iso: string): string {
   const d = new Date(iso);
@@ -21,7 +17,7 @@ function formatEventDate(iso: string): string {
     hour: '2-digit',
     minute: '2-digit',
   });
-  return `${date} · ${time}`;
+  return `${date}, ${time}`;
 }
 
 export default function SignupModal({
@@ -51,12 +47,12 @@ export default function SignupModal({
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) {
-      setError('Введи имя.');
+      setError('Введи имя');
       return;
     }
     const digits = phone.replace(/\D/g, '').length;
     if (digits < 11) {
-      setError('Введи полный номер телефона (11 цифр).');
+      setError('Нужен полный номер, 11 цифр');
       return;
     }
     setError('');
@@ -91,61 +87,47 @@ export default function SignupModal({
       <button
         aria-label="Закрыть"
         onClick={onClose}
-        className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+        className="absolute inset-0 bg-black/70"
       />
-      <div className="relative w-full sm:max-w-lg max-h-[92vh] overflow-y-auto no-scrollbar bg-ink-card border-t-2 sm:border-2 border-magenta/40 rounded-t-[28px] sm:rounded-[28px] p-6 sm:p-8 animate-pop-in shadow-2xl">
+      <div className="relative w-full sm:max-w-md max-h-[92vh] overflow-y-auto no-scrollbar bg-bar-card text-bar-text border-t sm:border border-bar-text/[0.08] rounded-t-[16px] sm:rounded-[16px] p-6 sm:p-8 rise">
         <button
           onClick={onClose}
           aria-label="Закрыть"
-          className="absolute top-4 right-4 grid h-10 w-10 place-items-center rounded-full bg-white/5 text-cream/60 hover:bg-white/10 hover:text-cream transition-[color,background-color,transform]"
+          className="absolute top-4 right-4 grid h-9 w-9 place-items-center rounded-[8px] text-bar-muted hover:bg-bar-raised hover:text-bar-text transition-colors duration-150"
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
             <path d="M6 6l12 12M18 6L6 18" />
           </svg>
         </button>
 
         {status === 'sent' ? (
-          <div className="text-center py-8">
-            <div className="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-full bg-lime">
-              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#120A22" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M4 12.5l5 5L20 6" />
-              </svg>
-            </div>
-            <h3 className="font-display text-2xl font-extrabold text-cream mb-3">
-              Готово, ждём!
-            </h3>
-            <p className="text-cream/70 leading-relaxed mb-7 max-w-sm mx-auto">
-              Записали тебя на <span className="text-lime font-semibold">{dateLabel}</span>
-              {' · '}{cityOf(event)}{event.venue ? <> · {event.venue}</> : null}. Если что-то изменится — позвоним.
+          <div className="py-4">
+            <h3 className="font-display font-medium text-2xl leading-8 pr-10">Записали, ждём вас</h3>
+            <p className="mt-4 text-base leading-7 text-bar-text2">
+              <span className="text-bar-text">{dateLabel}</span>, {cityOf(event)}{event.venue ? <>, {event.venue}</> : null}.
+              Если что-то изменится, позвоним.
             </p>
             <button
               onClick={onClose}
-              className="rounded-full bg-magenta px-8 py-3.5 font-display font-bold text-white active:scale-[0.98] transition-[color,background-color,transform] hover:bg-[#ff4b98]"
+              className="mt-8 inline-flex h-12 items-center rounded-[10px] bg-bar-raised border border-bar-text/[0.08] px-6 text-base font-medium text-bar-text hover:bg-[#2e2b27] transition-colors duration-150"
             >
-              Отлично
+              Закрыть
             </button>
           </div>
         ) : (
           <>
-            <div className="mb-6">
-              <div className="inline-flex items-center gap-2 rounded-full bg-magenta/15 text-magenta px-3 py-1 text-xs font-bold uppercase tracking-wide mb-3">
-                Запись на игру
-              </div>
-              <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-cream leading-tight">
-                {dateLabel}
-              </h3>
-              <p className="text-cream/60 mt-1 text-sm">{cityOf(event)}{event.venue ? ` · ${event.venue}` : ''}</p>
-              {formatPrice(event.price) && (
-                <p className="text-lime mt-1 text-sm font-semibold">{formatPrice(event.price)} с человека</p>
-              )}
-              <p className="text-cream/55 mt-3 text-sm">
-                Оставь контакты — придержим за тобой места.
+            <div className="mb-8 pr-10">
+              <p className="text-sm text-bar-text2">Запись на игру</p>
+              <h3 className="mt-2 font-display font-medium text-2xl leading-8">{dateLabel}</h3>
+              <p className="mt-2 text-sm text-bar-text2">
+                {cityOf(event)}{event.venue ? `, ${event.venue}` : ''}
+                {formatPrice(event.price) ? `. ${formatPrice(event.price)} с человека` : ''}
               </p>
             </div>
 
-            <form onSubmit={submit} className="space-y-4">
+            <form onSubmit={submit} className="space-y-5">
               <div>
-                <label className={labelCls}>Как тебя зовут?</label>
+                <label className={labelCls}>Имя</label>
                 <input
                   className={inputCls}
                   value={name}
@@ -164,7 +146,7 @@ export default function SignupModal({
                 />
               </div>
               <div>
-                <label className={labelCls}>Сколько вас?</label>
+                <label className={labelCls}>Сколько вас будет</label>
                 <input
                   className={inputCls}
                   value={people}
@@ -174,16 +156,16 @@ export default function SignupModal({
                 />
               </div>
 
-              {error && <p className="text-magenta text-sm font-semibold">{error}</p>}
+              {error && <p className="text-[#e5484d] text-sm">{error}</p>}
 
               <button
                 type="submit"
                 disabled={status === 'sending'}
-                className="w-full rounded-full bg-lime px-7 py-4 font-display text-lg font-extrabold text-ink active:scale-[0.98] transition-[color,background-color,transform] shadow-lg disabled:opacity-60 disabled: hover:bg-[#d4ff63]"
+                className="w-full h-12 rounded-[10px] bg-lime text-base font-medium text-bar-deep hover:bg-[#d4ff63] active:scale-[0.98] transition-[background-color,transform] duration-150 disabled:opacity-60"
               >
-                {status === 'sending' ? 'Записываем…' : 'Записаться'}
+                {status === 'sending' ? 'Записываем' : 'Записаться'}
               </button>
-              <p className="text-center text-xs text-cream/40">
+              <p className="text-xs leading-5 text-bar-muted">
                 Нажимая, ты соглашаешься, что мы свяжемся по указанному телефону
               </p>
             </form>

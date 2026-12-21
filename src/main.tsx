@@ -11,6 +11,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import ErrorBoundary from './components/ErrorBoundary.tsx';
 import Landing from './pages/Landing.tsx';
+import Franchise from './pages/Franchise.tsx';
 import './index.css';
 
 // Вход, регистрация и пульт ведущего — отдельным модулем: лендинг для гостей
@@ -23,6 +24,7 @@ createRoot(document.getElementById('root')!).render(
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Landing />} />
+        <Route path="/franchise" element={<Franchise />} />
         <Route
           path="/*"
           element={

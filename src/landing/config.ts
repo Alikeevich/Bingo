@@ -14,9 +14,6 @@ export const CONTACTS = {
   city: 'Астана · Экибастуз, Казахстан',
 };
 
-// Фотографии с реальных игр (лежат в public/, отдаются по /1.jpg .. /8.jpg)
-export const EVENT_PHOTOS = ['/1.jpg', '/2.jpg', '/3.jpg', '/4.jpg', '/5.jpg', '/6.jpg', '/7.jpg', '/8.jpg'];
-
 export type Partner = {
   name: string;
   handle: string; // Instagram username без @
