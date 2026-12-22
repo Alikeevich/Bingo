@@ -2,15 +2,17 @@ import { Link } from 'react-router-dom';
 import Logo from '../components/Logo';
 import { Container } from './ui';
 import { CONTACTS, OWNER_TELEGRAM } from './config';
+import { useTheme } from './theme';
 
 const LINK = 'hover:text-bar-text transition-colors duration-150';
 
 export default function Footer() {
+  const { theme } = useTheme();
   return (
     <footer className="border-t border-bar-text/[0.08] pb-24 sm:pb-0">
       <Container className="py-12 grid gap-10 sm:grid-cols-2">
         <div>
-          <Logo className="h-10 w-auto" />
+          <Logo className="h-10 w-auto" onLight={theme === 'light'} />
           <p className="mt-4 text-sm leading-6 text-bar-text2 max-w-xs">
             Музыкальное бинго в барах. {CONTACTS.city}
           </p>

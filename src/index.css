@@ -2,6 +2,32 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Темы лендинга. Тёмная по умолчанию, светлая включается переключателем в шапке */
+:root {
+  --bar-deep: 18 17 15;
+  --bar-bg: 22 21 19;
+  --bar-card: 28 26 24;
+  --bar-raised: 38 36 33;
+  --bar-hover: 46 43 39;
+  --bar-text: 239 233 222;
+  --bar-text2: 170 163 152;
+  --bar-muted: 138 132 122;
+  --bar-strong: 255 255 255;
+  --bar-mark: 201 255 59;
+}
+:root[data-theme="light"] {
+  --bar-deep: 248 245 238;
+  --bar-bg: 243 239 230;
+  --bar-card: 255 253 248;
+  --bar-raised: 233 227 214;
+  --bar-hover: 223 216 201;
+  --bar-text: 27 25 22;
+  --bar-text2: 87 81 74;
+  --bar-muted: 110 103 93;
+  --bar-strong: 0 0 0;
+  --bar-mark: 107 143 0;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;

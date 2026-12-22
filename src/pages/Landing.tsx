@@ -4,9 +4,10 @@ import EventsSection, { EventItem } from '../landing/EventsSection';
 import { Nav, Hero } from '../landing/Hero';
 import Footer from '../landing/Footer';
 import PrivateGame from '../landing/PrivateGame';
+import Prizes from '../landing/Prizes';
 import { useEvents } from '../landing/useEvents';
 import { Container, SectionHead } from '../landing/ui';
-import { CONTACTS, PARTNERS } from '../landing/config';
+import { CONTACTS } from '../landing/config';
 
 export default function Landing() {
   const { events, error } = useEvents();
@@ -27,7 +28,7 @@ export default function Landing() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-bar-bg text-bar-text font-sans overflow-x-hidden selection:bg-lime selection:text-bar-deep">
+    <div className="min-h-screen bg-bar-bg text-bar-text font-sans overflow-x-hidden selection:bg-lime selection:text-onlime">
       <Nav />
       <Hero next={events?.[0] ?? null} onPick={setSelectedEvent} />
       <EventsSection events={events} error={error} onPick={setSelectedEvent} />
@@ -46,7 +47,7 @@ export default function Landing() {
       >
         <a
           href="#events"
-          className="flex h-12 items-center justify-center w-full rounded-[10px] bg-lime text-base font-medium text-bar-deep active:scale-[0.98] transition-[background-color,transform] duration-150"
+          className="flex h-12 items-center justify-center w-full rounded-[10px] bg-lime text-base font-medium text-onlime active:scale-[0.98] transition-[background-color,transform] duration-150"
         >
           Записаться на игру
         </a>
@@ -60,13 +61,12 @@ export default function Landing() {
 }
 
 /* ---------- Как проходит вечер ---------- */
-// Условия победы — те же, что ведущий выбирает для тура в пульте
+// Три победителя, как напечатано внизу самой карточки
 type Pattern = (r: number, c: number) => boolean;
-const CONDITIONS: { label: string; marked: Pattern }[] = [
-  { label: 'Одна линия', marked: (r) => r === 2 },
-  { label: 'Две линии', marked: (r, c) => r === 0 || c === 1 },
-  { label: 'Три линии', marked: (r, c) => r === 4 || c === 3 || r === c },
-  { label: 'Вся карточка', marked: () => true },
+const WINNERS: { label: string; marked: Pattern }[] = [
+  { label: 'За одну линию', marked: (r) => r === 2 },
+  { label: 'За три линии', marked: (r, c) => r === 4 || c === 3 || r === c },
+  { label: 'За полный бланк', marked: () => true },
 ];
 
 function MiniCard({ marked }: { marked: Pattern }) {
@@ -79,7 +79,7 @@ function MiniCard({ marked }: { marked: Pattern }) {
         return (
           <span
             key={i}
-            className={`aspect-square rounded-[2px] ${marked(r, c) ? 'bg-lime' : free ? 'bg-lime/30' : 'bg-bar-raised'}`}
+            className={`aspect-square rounded-[2px] ${marked(r, c) ? 'bg-bar-mark' : free ? 'bg-bar-mark/30' : 'bg-bar-hover'}`}
           />
         );
       })}
@@ -90,63 +90,43 @@ function MiniCard({ marked }: { marked: Pattern }) {
 function HowItGoes() {
   return (
     <section id="how" className="scroll-mt-16 py-24 sm:py-32 border-t border-bar-text/[0.08]">
-      <Container className="grid gap-12 lg:grid-cols-12 lg:gap-8">
-        <div className="lg:col-span-4">
+      <Container className="grid gap-12 lg:grid-cols-12 lg:items-center lg:gap-8">
+        {/* Снимок настоящей карточки из печатного PDF: средний ряд закрыт, это бинго */}
+        <img
+          src="/card/card-1200.webp"
+          srcSet="/card/card-720.webp 720w, /card/card-1200.webp 1200w"
+          sizes="(min-width: 1024px) 560px, 100vw"
+          alt="Карточка MuzBingo на столе в баре: сыгравшие исполнители зачёркнуты красным маркером, средний ряд перечёркнут целиком"
+          width={1200}
+          height={1500}
+          loading="lazy"
+          decoding="async"
+          className="block w-full aspect-[4/5] rounded-[16px] object-cover bg-bar-card lg:col-span-6"
+        />
+
+        <div className="lg:col-span-5 lg:col-start-8">
           <SectionHead title="Как проходит вечер" lead="Около двух часов, 4–5 туров. Перед каждым туром раздаём новые карточки." />
-        </div>
-        <div className="lg:col-span-8">
-          <div className="grid gap-6 sm:grid-cols-2 text-base leading-7 text-bar-text2">
+          <div className="mt-8 space-y-6 text-base leading-7 text-bar-text2">
             <p>
               <span className="text-bar-text font-medium">Карточка 5×5.</span> 24 песни и свободная клетка в
               центре. На карточке написаны исполнители или названия, у соседей они другие.
             </p>
             <p>
               <span className="text-bar-text font-medium">Тур.</span> Ведущий ставит треки по одному. Узнал песню со
-              своей карточки, отмечай. Выполнил условие тура, кричи «бинго»: ведущий сверит карточку, и приз твой.
+              своей карточки, зачёркивай. Собрал линию, кричи «бинго»: ведущий сверит карточку, и приз твой.
             </p>
           </div>
 
-          <h3 className="mt-12 text-sm text-bar-muted">У каждого тура своё условие победы</h3>
-          <ul className="mt-4 grid grid-cols-2 sm:grid-cols-4 border-t border-bar-text/[0.08]">
-            {CONDITIONS.map((c) => (
-              <li key={c.label} className="py-6 pr-4 border-b border-bar-text/[0.08]">
-                <MiniCard marked={c.marked} />
-                <p className="mt-4 text-base font-medium text-bar-text">{c.label}</p>
+          <h3 className="mt-10 text-sm text-bar-muted">В игре три победителя</h3>
+          <ul className="mt-4 grid grid-cols-3 gap-4 border-t border-bar-text/[0.08] pt-6">
+            {WINNERS.map((w) => (
+              <li key={w.label}>
+                <MiniCard marked={w.marked} />
+                <p className="mt-4 text-sm font-medium leading-5 text-bar-text">{w.label}</p>
               </li>
             ))}
           </ul>
         </div>
-      </Container>
-    </section>
-  );
-}
-
-/* ---------- Призы ---------- */
-function Prizes() {
-  return (
-    <section className="py-24 sm:py-32 border-t border-bar-text/[0.08]">
-      <Container className="grid gap-12 lg:grid-cols-12 lg:gap-8">
-        <div className="lg:col-span-4">
-          <SectionHead title="Что можно выиграть" lead="Сертификаты партнёров. Их разыгрываем на играх, а дарят они." />
-        </div>
-        <ul className="lg:col-span-8 grid sm:grid-cols-2 sm:gap-x-8 border-t border-bar-text/[0.08] sm:border-t-0">
-          {PARTNERS.map((p) => (
-            <li key={p.handle} className="sm:border-t border-bar-text/[0.08]">
-              <a
-                href={`https://instagram.com/${p.handle}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group block py-4 border-b sm:border-b-0 border-bar-text/[0.08]"
-              >
-                <span className="flex items-baseline justify-between gap-4">
-                  <span className="font-medium text-bar-text">{p.name}</span>
-                  <span className="font-mono text-xs text-bar-muted group-hover:text-bar-text transition-colors duration-150">@{p.handle}</span>
-                </span>
-                <span className="mt-1 block text-sm leading-6 text-bar-text2">{p.description}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
       </Container>
     </section>
   );
@@ -239,7 +219,7 @@ function InstagramPreview() {
             href={igUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-8 inline-flex h-10 items-center rounded-[10px] bg-bar-raised border border-bar-text/[0.08] px-4 text-[15px] font-medium text-bar-text hover:bg-[#2e2b27] transition-colors duration-150"
+            className="mt-8 inline-flex h-10 items-center rounded-[10px] bg-bar-raised border border-bar-text/[0.08] px-4 text-[15px] font-medium text-bar-text hover:bg-bar-hover transition-colors duration-150"
           >
             @{CONTACTS.instagram}
           </a>

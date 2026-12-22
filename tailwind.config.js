@@ -1,3 +1,5 @@
+import plugin from 'tailwindcss/plugin';
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
@@ -14,16 +16,20 @@ export default {
           card: '#241541',
         },
         cream: '#FFF6EC',
-        // Лендинг: тёплый почти-чёрный, как вечер в пабе. Цвет дают фото, лайм и маркер на карточке
+        // Лендинг: цвета лежат в переменных (src/index.css), их меняет переключатель темы
         bar: {
-          deep: '#12110f',
-          bg: '#161513',
-          card: '#1c1a18',
-          raised: '#262421',
-          text: '#efe9de',
-          text2: '#aaa398',
-          muted: '#8a847a',
+          deep: 'rgb(var(--bar-deep) / <alpha-value>)',
+          bg: 'rgb(var(--bar-bg) / <alpha-value>)',
+          card: 'rgb(var(--bar-card) / <alpha-value>)',
+          raised: 'rgb(var(--bar-raised) / <alpha-value>)',
+          hover: 'rgb(var(--bar-hover) / <alpha-value>)',
+          text: 'rgb(var(--bar-text) / <alpha-value>)',
+          text2: 'rgb(var(--bar-text2) / <alpha-value>)',
+          muted: 'rgb(var(--bar-muted) / <alpha-value>)',
+          strong: 'rgb(var(--bar-strong) / <alpha-value>)',
+          mark: 'rgb(var(--bar-mark) / <alpha-value>)',
         },
+        onlime: '#12110f', // текст на лаймовых кнопках: тёмный в обеих темах
         // Пульт ведущего: спокойный графит, цвет даёт только лайм-акцент и обложки треков
         pult: {
           deep: '#0f0f10',    // сайдбар
@@ -69,5 +75,8 @@ export default {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    // light:... работает только в светлой теме лендинга
+    plugin(({ addVariant }) => addVariant('light', '[data-theme="light"] &')),
+  ],
 };

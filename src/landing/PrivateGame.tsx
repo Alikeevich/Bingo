@@ -117,7 +117,7 @@ export default function PrivateGame() {
               <button
                 type="submit"
                 disabled={status === 'sending'}
-                className="w-full h-12 rounded-[10px] bg-bar-text text-base font-medium text-bar-deep hover:bg-white active:scale-[0.98] transition-[background-color,transform] duration-150 disabled:opacity-60"
+                className="w-full h-12 rounded-[10px] bg-bar-text text-base font-medium text-bar-deep hover:bg-bar-strong active:scale-[0.98] transition-[background-color,transform] duration-150 disabled:opacity-60"
               >
                 {status === 'sending' ? 'Отправляем' : 'Оставить заявку'}
               </button>

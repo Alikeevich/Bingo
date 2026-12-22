@@ -2,6 +2,8 @@
 // В базу не пишем: заявка сразу уходит владельцу в Telegram. Если бот не дошёл ни до одного
 // получателя, отвечаем ошибкой, чтобы гость увидел её и написал напрямую, а не потерял заявку.
 
+import { cleanLine, clientIp, tooMany, validPhone } from './_guard.js';
+
 type Payload = {
   name?: unknown;
   phone?: unknown;
@@ -12,7 +14,6 @@ type Payload = {
 };
 
 const OCCASIONS = ['Корпоратив', 'День рождения', 'Другое'];
-const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 
 export default async function handler(req: any, res: any) {
   if (req.method !== 'POST') {
@@ -29,19 +30,23 @@ export default async function handler(req: any, res: any) {
   }
 
   // Бот заполнил скрытое поле: делаем вид, что всё хорошо, но никуда не шлём
-  if (str(p.website, 200)) {
+  if (cleanLine(p.website, 200)) {
     res.status(200).json({ ok: true });
     return;
   }
 
-  const name = str(p.name, 80);
-  const phone = str(p.phone, 32);
-  const occasion = OCCASIONS.includes(str(p.occasion, 40)) ? str(p.occasion, 40) : 'Другое';
-  const date = str(p.date, 60);
-  const guests = Math.max(0, Math.min(999, Number(p.guests) || 0));
+  const name = cleanLine(p.name, 80);
+  const phone = cleanLine(p.phone, 32);
+  const occasion = OCCASIONS.includes(cleanLine(p.occasion, 40)) ? cleanLine(p.occasion, 40) : 'Другое';
+  const date = cleanLine(p.date, 60);
+  const guests = Math.max(0, Math.min(999, Math.floor(Number(p.guests)) || 0));
 
-  if (!name || phone.replace(/\D/g, '').length < 11) {
+  if (!name || !validPhone(phone)) {
     res.status(400).json({ error: 'name and full phone are required' });
+    return;
+  }
+  if (tooMany(`private:${clientIp(req)}`, 5, 10 * 60_000)) {
+    res.status(429).json({ error: 'Too many requests' });
     return;
   }
 

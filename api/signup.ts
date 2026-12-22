@@ -2,6 +2,7 @@
 // Проверяет, что игра ещё не прошла, вставляет signup и уведомляет владельца в Telegram.
 // Заменяет старую /api/booking.
 import { createClient } from '@supabase/supabase-js';
+import { cleanLine, clientIp, tooMany, validPhone } from './_guard.js';
 
 type Payload = {
   event_id?: number | string;
@@ -48,16 +49,21 @@ export default async function handler(req: any, res: any) {
   }
 
   const eventId = Number(p.event_id);
-  const name = typeof p.name === 'string' ? p.name.trim() : '';
-  const phone = typeof p.phone === 'string' ? p.phone.trim() : '';
-  const people = Math.max(1, Math.min(50, Number(p.people_count) || 1));
+  const name = cleanLine(p.name, 80);
+  const phone = cleanLine(p.phone, 32);
+  const people = Math.max(1, Math.min(50, Math.floor(Number(p.people_count)) || 1));
 
-  if (!Number.isFinite(eventId) || eventId <= 0 || !name || !phone) {
+  if (!Number.isSafeInteger(eventId) || eventId <= 0 || !name || !phone) {
     res.status(400).json({ error: 'event_id, name and phone are required' });
     return;
   }
-  if (phone.replace(/\D/g, '').length < 11) {
-    res.status(400).json({ error: 'phone must contain at least 11 digits' });
+  if (!validPhone(phone)) {
+    res.status(400).json({ error: 'phone must contain 11 to 15 digits' });
+    return;
+  }
+  // Лимит с запасом: гости за одним столом сидят в одном Wi-Fi бара
+  if (tooMany(`signup:${clientIp(req)}`, 15, 10 * 60_000)) {
+    res.status(429).json({ error: 'Too many requests' });
     return;
   }
 
@@ -93,7 +99,8 @@ export default async function handler(req: any, res: any) {
     .select('id')
     .single();
   if (signupErr || !signup) {
-    res.status(500).json({ error: signupErr?.message || 'Insert failed' });
+    console.error('[signup]', signupErr?.message);
+    res.status(500).json({ error: 'Insert failed' });
     return;
   }
 

@@ -2,6 +2,7 @@
 // Проверяет X-Telegram-Bot-Api-Secret-Token и пускает только chat_id из TELEGRAM_CHAT_ID (список через запятую).
 // Использует service_role-ключ Supabase, чтобы обходить RLS (полный доступ к events/signups).
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { cleanLine, sameSecret, tooMany } from './_guard.js';
 
 const TZ = 'Asia/Almaty'; // весь Казахстан теперь UTC+5 — подходит и Астане, и Экибастузу
 const DEFAULT_CITY = 'Астана';
@@ -290,7 +291,7 @@ export default async function handler(req: any, res: any) {
 
   // Проверка, что POST пришёл именно от Telegram
   const incoming = req.headers['x-telegram-bot-api-secret-token'];
-  if (incoming !== secret) {
+  if (!sameSecret(incoming, secret)) {
     res.status(401).end();
     return;
   }
@@ -316,11 +317,12 @@ export default async function handler(req: any, res: any) {
 
   // Не из вайтлиста: команды не выполняем, но на /start говорим человеку его id
   // и сообщаем владельцу, кто пишет. Иначе узнать id нового ведущего нельзя —
-  // Telegram не отдаёт id по @username.
+  // Telegram не отдаёт id по @username. Не чаще раза в час на человека и 10 в час
+  // на всех, иначе посторонний засыплет владельца сообщениями.
   if (!admins.includes(chatId)) {
-    if (/^\/start/.test(text)) {
+    if (/^\/start\b/.test(text) && !tooMany(`start:${chatId}`, 1, 3600_000) && !tooMany('start:all', 10, 3600_000)) {
       const u = msg?.from || {};
-      const who = [u.first_name, u.last_name].filter(Boolean).join(' ') || 'без имени';
+      const who = cleanLine([u.first_name, u.last_name].filter(Boolean).join(' '), 80) || 'без имени';
       const handle = u.username ? '@' + u.username : 'без username';
       await send(token, chatId, `Бот только для команды MuzBingo. Твой id: ${chatId} — передай его владельцу.`);
       await send(

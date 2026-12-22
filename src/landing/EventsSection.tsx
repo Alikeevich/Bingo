@@ -136,8 +136,8 @@ function EventRow({
         onClick={onPick}
         className={`col-start-2 sm:col-start-auto justify-self-start sm:justify-self-end inline-flex h-10 items-center rounded-[10px] px-5 text-[15px] font-medium active:scale-[0.98] transition-[background-color,transform] duration-150 ${
           nearest
-            ? 'bg-lime text-bar-deep hover:bg-[#d4ff63]'
-            : 'bg-bar-raised border border-bar-text/[0.08] text-bar-text hover:bg-[#2e2b27]'
+            ? 'bg-lime text-onlime hover:bg-[#d4ff63]'
+            : 'bg-bar-raised border border-bar-text/[0.08] text-bar-text hover:bg-bar-hover'
         }`}
       >
         Записаться
@@ -159,7 +159,7 @@ function EmptyState() {
         href={`https://instagram.com/${CONTACTS.instagram}`}
         target="_blank"
         rel="noopener noreferrer"
-        className="mt-6 sm:mt-0 inline-flex h-10 shrink-0 items-center rounded-[10px] bg-bar-raised border border-bar-text/[0.08] px-4 text-[15px] font-medium text-bar-text hover:bg-[#2e2b27] transition-colors duration-150"
+        className="mt-6 sm:mt-0 inline-flex h-10 shrink-0 items-center rounded-[10px] bg-bar-raised border border-bar-text/[0.08] px-4 text-[15px] font-medium text-bar-text hover:bg-bar-hover transition-colors duration-150"
       >
         @{CONTACTS.instagram}
       </a>

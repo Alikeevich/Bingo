@@ -12,18 +12,26 @@ import { createClient } from '@supabase/supabase-js';
 // Только вошедший ведущий. Раньше функция подписывала загрузку и удаляла файлы для
 // любого: ключ файла виден в публичной ссылке на трек, и посторонний мог стереть
 // полные версии песен прямо перед игрой.
-async function isSignedIn(req: any): Promise<boolean> {
+//
+// Одного входа мало: регистрация открыта всем. Нужен profiles.approved — тот же флаг,
+// по которому открывается пульт. Любая ошибка проверки = отказ.
+async function access(req: any): Promise<'ok' | 'anonymous' | 'not-approved'> {
   const auth = String(req.headers?.authorization || '');
   const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
   const url = process.env.VITE_SUPABASE_URL;
   const anon = process.env.VITE_SUPABASE_ANON_KEY;
-  if (!token || !url || !anon) return false;
+  if (!token || !url || !anon) return 'anonymous';
   try {
-    const sb = createClient(url, anon, { auth: { persistSession: false, autoRefreshToken: false } });
+    const sb = createClient(url, anon, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: { headers: { Authorization: `Bearer ${token}` } }, // профиль читаем от имени самого ведущего
+    });
     const { data, error } = await sb.auth.getUser(token);
-    return !error && !!data?.user;
+    if (error || !data?.user) return 'anonymous';
+    const { data: profile } = await sb.from('profiles').select('approved').eq('id', data.user.id).maybeSingle();
+    return profile?.approved === true ? 'ok' : 'not-approved';
   } catch {
-    return false;
+    return 'anonymous';
   }
 }
 
@@ -56,8 +64,9 @@ export default async function handler(req: any, res: any) {
     return;
   }
 
-  if (!(await isSignedIn(req))) {
-    res.status(401).json({ error: 'sign in required' });
+  const who = await access(req);
+  if (who !== 'ok') {
+    res.status(who === 'anonymous' ? 401 : 403).json({ error: who === 'anonymous' ? 'sign in required' : 'account is not approved' });
     return;
   }
 

@@ -30,7 +30,8 @@ export default async function handler(req: any, res: any) {
   }
 
   if (error) {
-    res.status(500).json({ error: error.message });
+    console.error('[events]', error.message);
+    res.status(500).json({ error: 'Failed to load events' });
     return;
   }
 

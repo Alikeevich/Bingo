@@ -109,7 +109,7 @@ export default function SignupModal({
             </p>
             <button
               onClick={onClose}
-              className="mt-8 inline-flex h-12 items-center rounded-[10px] bg-bar-raised border border-bar-text/[0.08] px-6 text-base font-medium text-bar-text hover:bg-[#2e2b27] transition-colors duration-150"
+              className="mt-8 inline-flex h-12 items-center rounded-[10px] bg-bar-raised border border-bar-text/[0.08] px-6 text-base font-medium text-bar-text hover:bg-bar-hover transition-colors duration-150"
             >
               Закрыть
             </button>
@@ -161,7 +161,7 @@ export default function SignupModal({
               <button
                 type="submit"
                 disabled={status === 'sending'}
-                className="w-full h-12 rounded-[10px] bg-lime text-base font-medium text-bar-deep hover:bg-[#d4ff63] active:scale-[0.98] transition-[background-color,transform] duration-150 disabled:opacity-60"
+                className="w-full h-12 rounded-[10px] bg-lime text-base font-medium text-onlime hover:bg-[#d4ff63] active:scale-[0.98] transition-[background-color,transform] duration-150 disabled:opacity-60"
               >
                 {status === 'sending' ? 'Записываем' : 'Записаться'}
               </button>

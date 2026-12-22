@@ -19,7 +19,7 @@ export default function Franchise() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-bar-bg text-bar-text font-sans overflow-x-hidden selection:bg-lime selection:text-bar-deep">
+    <div className="min-h-screen bg-bar-bg text-bar-text font-sans overflow-x-hidden selection:bg-lime selection:text-onlime">
       <Nav />
 
       <section className="pt-20 pb-24 sm:pt-28 sm:pb-32">
@@ -35,7 +35,7 @@ export default function Franchise() {
             <div className="rise mt-10 flex flex-wrap items-center gap-x-6 gap-y-4" style={{ animationDelay: '120ms' }}>
               <Link
                 to="/register"
-                className="inline-flex h-12 items-center rounded-[10px] bg-lime px-6 text-base font-medium text-bar-deep hover:bg-[#d4ff63] active:scale-[0.98] transition-[background-color,transform] duration-150"
+                className="inline-flex h-12 items-center rounded-[10px] bg-lime px-6 text-base font-medium text-onlime hover:bg-[#d4ff63] active:scale-[0.98] transition-[background-color,transform] duration-150"
               >
                 Зарегистрироваться
               </Link>
